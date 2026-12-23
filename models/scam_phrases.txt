@@ -1,0 +1,53 @@
+# category|phrase ; credentials, urgent money, secrecy, and bank/police threats
+credentials|otp
+credentials|odp
+credentials|pin
+credentials|tell me the otp
+credentials|give me the otp
+credentials|share the otp
+credentials|send the otp
+credentials|read out the otp
+credentials|otp சொல்லு
+credentials|otp அனுப்பு
+credentials|otp share pannunga
+credentials|otp sollunga
+credentials|ஓட்டிப்பி
+credentials|ஓடிபி
+credentials|ஒடிபி
+credentials|pin சொல்லு
+credentials|pin அனுப்பு
+credentials|ரகசிய குறியீடு
+money|urgent money
+money|transfer money now
+money|send money immediately
+money|pay immediately
+money|இப்போ பணம் அனுப்பு
+money|உடனே பணம் அனுப்பு
+money|பணம் அனுப்பு
+money|பணம் செலுத்து
+money|panam anuppu
+money|udane panam anuppu
+money|seekiram panam anuppu
+secrecy|keep this secret
+secrecy|dont tell anyone
+secrecy|do not tell anyone
+secrecy|tell nobody
+secrecy|secret ah vechuko
+secrecy|yar kitayum sollatha
+secrecy|யாரிடமும் சொல்லாதே
+secrecy|யாருக்கும் சொல்லாதே
+secrecy|ரகசியமாக வை
+bank_threat|bank account blocked
+bank_threat|bank account will be blocked
+bank_threat|bank account suspended
+bank_threat|your bank account is frozen
+bank_threat|bank account close panniduvom
+bank_threat|வங்கி கணக்கு முடக்கப்படும்
+bank_threat|உங்கள் வங்கி கணக்கு முடக்கப்படும்
+police_threat|police will arrest you
+police_threat|police case against you
+police_threat|you will be arrested
+police_threat|arrest warrant
+police_threat|police station ku koopiduvom
+police_threat|உங்களை கைது செய்வோம்
+police_threat|காவல் துறை கைது செய்யும்
