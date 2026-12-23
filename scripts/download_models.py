@@ -29,14 +29,16 @@ def _download_hf(repo_id: str) -> Path:
     return destination
 
 
-def _download_whisper() -> Path:
+def _download_whisper(size: str = "small") -> Path:
     from huggingface_hub import snapshot_download
     from faster_whisper import WhisperModel
 
-    destination = MODEL_DIR / "faster-whisper-small"
+    if size not in {"small", "base"}:
+        raise ValueError(f"Unsupported Whisper size: {size}")
+    destination = MODEL_DIR / f"faster-whisper-{size}"
     destination.mkdir(parents=True, exist_ok=True)
     # local_dir materializes ordinary files (including on Windows), not cache symlinks.
-    snapshot_download(repo_id="Systran/faster-whisper-small", local_dir=str(destination))
+    snapshot_download(repo_id=f"Systran/faster-whisper-{size}", local_dir=str(destination))
     # Load once to verify that the downloaded model files are usable.
     WhisperModel(str(destination), device="cpu", compute_type="int8")
     return destination
@@ -46,7 +48,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--only",
-        choices=("fake", "speaker", "whisper"),
+        choices=("fake", "speaker", "whisper", "whisper-base", "whisper-small"),
         help="download only this model (default: download all three)",
     )
     args = parser.parse_args()
@@ -65,7 +67,9 @@ def main() -> int:
             lambda: _download_hf("abhishtagatya/wav2vec2-base-960h-asv19-deepfake"),
         "speaker":
             lambda: _download_hf("speechbrain/spkrec-ecapa-voxceleb"),
-        "whisper": _download_whisper,
+        "whisper": lambda: _download_whisper("base"),
+        "whisper-base": lambda: _download_whisper("base"),
+        "whisper-small": lambda: _download_whisper("small"),
     }
     if args.only:
         downloads = {args.only: downloads[args.only]}

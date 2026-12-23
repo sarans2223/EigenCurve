@@ -12,6 +12,8 @@ credentials|otp அனுப்பு
 credentials|otp share pannunga
 credentials|otp sollunga
 credentials|ஓட்டிப்பி
+credentials|ஓட்டிப் பி
+credentials|ஒட்டிப்பி
 credentials|ஓடிபி
 credentials|ஒடிபி
 credentials|pin சொல்லு
