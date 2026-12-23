@@ -2,6 +2,7 @@ const protection = document.getElementById("protection");
 const statusCard = document.getElementById("status-card");
 const statusText = document.getElementById("status");
 const reasonText = document.getElementById("reason");
+const captureErrorText = document.getElementById("capture-error");
 const simulatedLabel = document.getElementById("simulated");
 const startButton = document.getElementById("start");
 const stopButton = document.getElementById("stop");
@@ -70,6 +71,8 @@ function render(state) {
     : state.status === "stopping" ? "Stopping"
       : state.status === "error" ? "Error" : "Stopped");
   reasonText.textContent = state.reason || "No analysis result yet.";
+  captureErrorText.textContent = state.captureError || "";
+  captureErrorText.hidden = !state.captureError;
   document.getElementById("fake").textContent = scoreText(state.fake);
   document.getElementById("mismatch").textContent = scoreText(state.mismatch);
   document.getElementById("scam").textContent = scoreText(state.scam);
@@ -81,17 +84,18 @@ function render(state) {
   renderReport(state.report);
 }
 
-function showStartError(reason) {
+function showStartError(reason, detail = "") {
   const failedState = {
     ...(currentState || {}),
     status: "error",
     protected: false,
     state: null,
     reason,
+    captureError: detail,
     report: null,
   };
   render(failedState);
-  void sendMessage({ type: "PANEL_START_FAILED", reason }).catch(() => {});
+  void sendMessage({ type: "PANEL_START_FAILED", reason, captureError: detail }).catch(() => {});
 }
 
 chrome.runtime.onMessage.addListener((message) => {
@@ -129,7 +133,10 @@ startButton.addEventListener("click", () => {
 
   if (!captureResult) {
     if (thisAttempt === startAttempt) {
-      showStartError("Open the WhatsApp tab, click the VoiceShield icon, then press Start.");
+      const detail = currentState?.toolbarClickReceived
+        ? "No remembered tab was provided to the side panel."
+        : "The toolbar click did not reach chrome.action.onClicked.";
+      showStartError("Open the WhatsApp tab, click the VoiceShield icon, then press Start.", detail);
     }
     return;
   }
@@ -137,12 +144,15 @@ startButton.addEventListener("click", () => {
   void captureResult.then(({ streamId, error: captureError }) => {
     if (thisAttempt !== startAttempt) return;
     if (captureError || !streamId) {
-      showStartError("Open the WhatsApp tab, click the VoiceShield icon, then press Start.");
+      showStartError(
+        "Open the WhatsApp tab, click the VoiceShield icon, then press Start.",
+        captureError || "Chrome did not return a tab capture stream ID.",
+      );
       return;
     }
     void sendMessage({ type: "PANEL_START", tabId, streamId }).then((response) => {
       if (thisAttempt === startAttempt && response && response.error) {
-        showStartError(response.error);
+        showStartError(response.error, response.detail || "");
       }
     }).catch((error) => {
       if (thisAttempt === startAttempt) showStartError(error.message);
