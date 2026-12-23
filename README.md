@@ -1,92 +1,59 @@
-# EigenCurve – Hybrid Quantum Machine Learning-Based Network Intrusion Detection System
+# VoiceShield - AI Voice Scam Detector for Live Calls
 
 ## Problem Statement
-
-Traditional network intrusion detection systems primarily rely on classical machine learning techniques to identify cyber threats. However, increasing network complexity and evolving attack patterns make detecting sophisticated malicious activities challenging. Inefficient feature selection, high-dimensional network traffic data, and limitations in conventional classification models can affect detection performance. EigenCurve addresses these challenges by exploring hybrid quantum-classical machine learning techniques for intelligent network intrusion detection.
+AI tools can now copy a person's voice from a short recording. Scammers use
+such cloned voices to call people while pretending to be a family member,
+friend, boss or bank officer, and ask for urgent money or an OTP. The person
+receiving the call hears a familiar voice and has little time to check it.
+Elderly people and users who are not familiar with AI are especially at risk.
+Ordinary calls give no warning that a voice may be artificial, so a way to
+check the voice while the call is still going on is needed.
 
 ## Description
-
-EigenCurve is a Hybrid Quantum Machine Learning-Based Network Intrusion Detection System designed to identify, classify, and monitor malicious network activities. It integrates classical machine learning and quantum computing techniques to improve intrusion detection. Using PCA-based feature extraction, Random Forest, and quantum classifiers such as Quantum Support Vector Machine (QSVM) and Variational Quantum Classifier (VQC), the system analyses network traffic, identifies suspicious patterns, and detects potential cyberattacks. It also provides an interactive dashboard for threat monitoring, attack classification, and security alerts, exploring the potential of quantum-enhanced intelligence in modern cybersecurity.
+VoiceShield is a web application and Chrome extension, now under development,
+that checks the caller's voice during a WhatsApp Web call on a laptop. The
+audio of the WhatsApp tab is sent in small pieces to a Python server. The
+server runs three checks: whether the voice sounds AI-generated, whether it
+matches the enrolled voice of the person the caller claims to be, and whether
+the words suggest a scam. The results are shown as a Green (seems safe),
+Yellow (be careful) or Red (possible AI voice) warning with the reason.
+VoiceShield is a warning aid and cannot guarantee that a call is safe.
 
 ## Key Features
-
-- Network traffic analysis to identify suspicious activities.
-- PCA-based dimensionality reduction and feature extraction.
-- Classical machine learning-based intrusion detection using Random Forest.
-- Quantum-based classification using QSVM and VQC.
-- Detection and classification of different network attack categories.
-- Hybrid classical and quantum model performance comparison.
-- Interactive dashboard for threat visualization and monitoring.
-- Security alerts for detected malicious network activities.
+- Live checking of the caller's voice from a WhatsApp Web call
+- AI-generated (cloned) voice detection using a pretrained model
+- Voice match against people who have enrolled their voice with consent
+- Scam phrase detection in English and Tamil, such as OTP and urgent money
+- Green, Yellow and Red warning with scores, reason and timeline
+- Upload of a saved audio clip for checking without a live call
+- Chrome extension that shows the warning in a side panel
 
 ## Technologies Used
-
-- **Programming Language:** Python
-- **Machine Learning:** Scikit-learn
-- **Feature Extraction:** Principal Component Analysis (PCA)
-- **Classical ML:** Random Forest
-- **Quantum Machine Learning:** QSVM, Variational Quantum Classifier (VQC)
-- **Quantum Framework:** Qiskit / PennyLane (based on implementation)
-- **Dataset:** NSL-KDD
-- **Backend:** FastAPI
-- **Frontend:** React
-- **Data Visualization:** Interactive charts and dashboards
+- Languages: Python, JavaScript, HTML, CSS
+- Backend: FastAPI, WebSocket
+- Audio capture: getDisplayMedia, Web Audio API, AudioWorklet
+- Extension: Chrome Manifest V3, tabCapture, offscreen document, side panel
+- Libraries: PyTorch, Transformers, SpeechBrain, faster-whisper
+- Models: wav2vec 2.0 (fake voice), ECAPA-TDNN (voice match),
+  Whisper (speech to text)
+- Database: none; live call audio is kept in memory only
 
 ## Tools Used
-
-- Visual Studio Code
+- Google Antigravity (IDE)
 - Git and GitHub
-- Jupyter Notebook
-- Google Colab
-- Postman (API testing)
-- Figma (UI design, if used)
+- Google Chrome and Chrome Developer Tools
+- WhatsApp Web
+- FFmpeg
 
 ## Team Members
-
-| Name        | Roll Number  | Role                         |
-| ----------- | ------------ | ---------------------------- |
-| Saran S     | 7376252IT329 | Team Lead, AI/ML Development |
-| Ashmita M   | 7376252IT117 | UI/UX                        |
-| Dhanyaa M R | 7376252IT142 | UI/UX                        |
-| Pratiba M   | 7376252IT286 | BACKEND                      |
-
-Sachin Akash B J                7376252IT319                     AI/ML  , DATA LEAD
-
-Sushanthi P                        7376252IT363                    Cyber Lead
+| Name     | Roll Number | Role                                |
+|----------|-------------|-------------------------------------|
+| Member 1 | ROLL-NO-1   | Web page                            |
+| Member 2 | ROLL-NO-2   | Audio capture and Chrome extension  |
+| Member 3 | ROLL-NO-3   | Team lead, backend server           |
+| Member 4 | ROLL-NO-4   | Fake voice detection                |
+| Member 5 | ROLL-NO-5   | Voice match and scam word detection |
+| Member 6 | ROLL-NO-6   | Data, testing and documentation     |
 
 ## How to Run
-
-1. Clone the repository:
-
-   ```bash
-   git clone <your-github-repository-url>
-   ```
-
-2. Navigate to the project directory:
-
-   ```bash
-   cd EigenCurve
-   ```
-
-3. Install the required Python dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. Configure the required environment variables and dataset paths.
-
-5. Start the backend server:
-
-   ```bash
-   uvicorn main:app --reload
-   ```
-
-6. Start the frontend application:
-
-   ```bash
-   npm install
-   npm run dev
-   ```
-
-7. Open the application in your browser using the local URL displayed by the frontend development server.
+To be added
