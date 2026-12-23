@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
@@ -74,11 +75,27 @@ def _run_scam_sync(audio: np.ndarray) -> Tuple[Optional[float], str, bool]:
 
     Returns (score, text, unavailable).
     """
+    t0 = time.perf_counter()
     try:
         score, text = scam_model.scam_score(audio)
-        return max(0.0, min(1.0, float(score))), str(text or ""), False
+        score = max(0.0, min(1.0, float(score)))
+        heard_text = str(text or "")
+        elapsed = time.perf_counter() - t0
+        logger.info(
+            "scam_check audio_s=%.2f took_s=%.2f score=%.4f heard=%r",
+            audio.size / config.SAMPLE_RATE,
+            elapsed,
+            score,
+            heard_text,
+        )
+        return score, heard_text, False
     except Exception:
-        logger.exception("scam_score failed")
+        elapsed = time.perf_counter() - t0
+        logger.exception(
+            "scam_check_failed audio_s=%.2f took_s=%.2f",
+            audio.size / config.SAMPLE_RATE,
+            elapsed,
+        )
         return None, "", True
 
 
@@ -192,11 +209,14 @@ async def websocket_stream(websocket: WebSocket) -> None:
     send_lock = asyncio.Lock()
     stop_event = asyncio.Event()
 
-    # Shared latest scam state updated asynchronously every 6 seconds
+    # Shared latest scam state updated by an independent worker.
     scam_state: Dict[str, Any] = {
         "score": None,
         "text": "",
         "unavailable": False,
+        "warning_until": 0.0,
+        "warning_score": None,
+        "warning_text": "",
     }
     last_fake_result: Optional[Dict[str, Any]] = None
     last_scam_speech_samples = 0
@@ -264,22 +284,28 @@ async def websocket_stream(websocket: WebSocket) -> None:
         loop = asyncio.get_running_loop()
 
         while not stop_event.is_set():
-            try:
-                await asyncio.wait_for(
-                    stop_event.wait(), timeout=config.SCAM_INTERVAL_SECONDS
-                )
-                break
-            except asyncio.TimeoutError:
-                pass
-
             if audio_buf.speech_seconds < config.MIN_SPEECH_SECONDS:
-                continue
+                try:
+                    await asyncio.wait_for(stop_event.wait(), timeout=0.2)
+                    break
+                except asyncio.TimeoutError:
+                    continue
+
             if audio_buf.speech_samples == last_scam_speech_samples:
-                continue
+                try:
+                    await asyncio.wait_for(stop_event.wait(), timeout=0.05)
+                    break
+                except asyncio.TimeoutError:
+                    continue
 
             scam_audio = audio_buf.get_window(config.SCAM_WINDOW_SECONDS)
             if scam_audio.size == 0 or buffer.is_silent(scam_audio):
-                continue
+                last_scam_speech_samples = audio_buf.speech_samples
+                try:
+                    await asyncio.wait_for(stop_event.wait(), timeout=0.05)
+                    break
+                except asyncio.TimeoutError:
+                    continue
 
             last_scam_speech_samples = audio_buf.speech_samples
             scam_val, heard_text, scam_unavail = await loop.run_in_executor(
@@ -288,8 +314,21 @@ async def websocket_stream(websocket: WebSocket) -> None:
             if stop_event.is_set():
                 break
 
-            scam_state["score"] = scam_val
-            scam_state["text"] = heard_text
+            now = loop.time()
+            if (not scam_unavail) and scam_val is not None and scam_val >= config.SCAM_THRESHOLD:
+                scam_state["warning_until"] = now + config.SCAM_WARNING_HOLD_SECONDS
+                scam_state["warning_score"] = scam_val
+                scam_state["warning_text"] = heard_text
+
+            use_held_warning = (
+                (scam_val is None or scam_val < config.SCAM_THRESHOLD)
+                and now < float(scam_state["warning_until"])
+            )
+            effective_score = scam_state["warning_score"] if use_held_warning else scam_val
+            effective_text = scam_state["warning_text"] if use_held_warning else heard_text
+
+            scam_state["score"] = effective_score
+            scam_state["text"] = effective_text
             scam_state["unavailable"] = scam_unavail
 
             if last_fake_result is not None:
@@ -300,9 +339,9 @@ async def websocket_stream(websocket: WebSocket) -> None:
                     fake_error=last_fake_result["fake_error"],
                     mismatch=last_fake_result["mismatch"],
                     mismatch_unavailable=last_fake_result["mismatch_unavailable"],
-                    scam=scam_val,
+                    scam=effective_score,
                     scam_unavailable=scam_unavail,
-                    text=heard_text,
+                    text=effective_text,
                     simulated=last_fake_result["simulated"],
                     record_fake_check=False,
                 )
