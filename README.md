@@ -48,12 +48,12 @@ VoiceShield is a warning aid and cannot guarantee that a call is safe.
 ## Team Members
 | Name     | Roll Number | Role                                |
 |----------|-------------|-------------------------------------|
-| Member 1 | ROLL-NO-1   | Web page                            |
-| Member 2 | ROLL-NO-2   | Audio capture and Chrome extension  |
-| Member 3 | ROLL-NO-3   | Team lead, backend server           |
-| Member 4 | ROLL-NO-4   | Fake voice detection                |
-| Member 5 | ROLL-NO-5   | Voice match and scam word detection |
-| Member 6 | ROLL-NO-6   | Data, testing and documentation     |
+| Member 1 | 7376252IT363   | Web page                            |
+| Member 2 | 7376252IT221   | Audio capture and Chrome extension  |
+| Member 3 | 7376252IT329  | Team lead, backend server           |
+| Member 4 | 7376252IT117   | Fake voice detection                |
+| Member 5 | 7376252IT319   | Voice match and scam word detection |
+| Member 6 | 7376252IT142   | Data, testing and documentation     |
 
 ## How to Run
 To be added
