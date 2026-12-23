@@ -63,6 +63,13 @@ h1 {
   font-size: 13px;
 }
 
+.capture-error {
+  margin: 8px 0 0;
+  color: #7d1b1b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
 .status-card.green {
   border-color: #218a48;
   background: #e4f4e9;

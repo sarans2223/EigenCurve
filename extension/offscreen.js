@@ -11,6 +11,7 @@ let lastState = {
   scam: null,
   reason: "Not monitoring audio.",
   simulated: false,
+  captureError: null,
   report: null,
   activeTabId: null,
 };
@@ -32,6 +33,7 @@ function notify(session, status, extra = {}) {
     scam: null,
     reason: extra.reason || "Not protected.",
     simulated: false,
+    captureError: null,
     report: null,
     ...extra,
   });
@@ -302,6 +304,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           protected: false,
           state: null,
           reason: message.reason || lastState.reason,
+          captureError: message.captureError || null,
           report: null,
         };
       } else if (session && !session.ended) {
