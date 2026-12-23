@@ -1,0 +1,193 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  background: #f4f6f8;
+  color: #17212b;
+}
+
+body {
+  margin: 0;
+  min-width: 250px;
+}
+
+main {
+  padding: 16px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+#protection {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.not-protected {
+  color: #a32121;
+}
+
+.protected {
+  color: #176b35;
+}
+
+.status-card {
+  margin: 18px 0;
+  padding: 14px;
+  border-radius: 10px;
+  border-left: 7px solid #697586;
+  background: #e8ebef;
+}
+
+.status-card p {
+  margin: 0;
+}
+
+#status {
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+#reason {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.capture-error {
+  margin: 8px 0 0;
+  color: #7d1b1b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.status-card.green {
+  border-color: #218a48;
+  background: #e4f4e9;
+}
+
+.status-card.yellow {
+  border-color: #d59800;
+  background: #fff4d6;
+}
+
+.status-card.red,
+.status-card.error {
+  border-color: #bd2c2c;
+  background: #fce8e8;
+}
+
+.status-card.unavailable {
+  border-color: #697586;
+}
+
+.scores {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #d8dde3;
+}
+
+.scores div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px;
+  background: white;
+  font-size: 13px;
+}
+
+.scores strong {
+  text-align: right;
+}
+
+.simulated {
+  margin: 14px 0 0;
+  font-weight: 800;
+  color: #7a4200;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+button {
+  width: 100%;
+  margin-top: 18px;
+  padding: 11px;
+  border: 0;
+  border-radius: 7px;
+  background: #a32121;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#start {
+  background: #176b35;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 3px solid #17212b;
+  outline-offset: 2px;
+}
+
+.report {
+  margin-top: 22px;
+  padding: 14px;
+  border-radius: 10px;
+  background: white;
+}
+
+.report h2,
+.report h3 {
+  margin: 0 0 10px;
+}
+
+.report h3 {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.report dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.report dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.report ul {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
+}
+
+.report-ended {
+  color: #a32121;
+  font-weight: 700;
+}
