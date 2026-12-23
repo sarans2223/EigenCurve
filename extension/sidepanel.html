@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VoiceShield</title>
+    <link rel="stylesheet" href="sidepanel.css">
+    <script src="sidepanel.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>VoiceShield</h1>
+        <p id="protection" class="not-protected">Not protected</p>
+      </header>
+      <section id="status-card" class="status-card unavailable" aria-live="polite">
+        <p id="status">Stopped</p>
+        <p id="reason">Not monitoring audio.</p>
+      </section>
+      <section class="scores" aria-label="Analysis scores">
+        <div><span>Fake voice</span><strong id="fake">Not available</strong></div>
+        <div><span>Voice mismatch</span><strong id="mismatch">Not available</strong></div>
+        <div><span>Scam language</span><strong id="scam">Not available</strong></div>
+      </section>
+      <p id="simulated" class="simulated" hidden>SIMULATED</p>
+      <div class="actions">
+        <button id="start" type="button">Start</button>
+        <button id="stop" type="button" disabled>Stop</button>
+      </div>
+      <section id="report" class="report" aria-live="polite" hidden>
+        <h2>Report</h2>
+        <p id="report-ended" class="report-ended" hidden>Ended early</p>
+        <dl>
+          <dt>Duration</dt><dd id="report-duration">Not available</dd>
+          <dt>Results</dt><dd id="report-count">0</dd>
+          <dt>Green / Yellow / Red</dt><dd id="report-colors">0 / 0 / 0</dd>
+          <dt>Highest fake</dt><dd id="report-fake">Not available</dd>
+          <dt>Highest mismatch</dt><dd id="report-mismatch">Not available</dd>
+          <dt>Highest scam</dt><dd id="report-scam">Not available</dd>
+          <dt>Final verdict</dt><dd id="report-verdict">Not enough data</dd>
+        </dl>
+        <h3>Warning reasons</h3>
+        <ul id="report-reasons"></ul>
+        <p id="report-simulated" class="simulated" hidden>SIMULATED</p>
+      </section>
+    </main>
+  </body>
+</html>
