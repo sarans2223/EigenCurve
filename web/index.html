@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#F5F7F6">
+    <title>VoiceShield</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <div class="brand-row">
+          <h1>VoiceShield</h1>
+          <p class="connection" id="connection" data-state="checking">
+            <span class="connection-dot" aria-hidden="true"></span>
+            <span id="connectionText" role="status" aria-live="polite">Checking connection</span>
+          </p>
+        </div>
+
+        <p class="simulated-label" id="simulatedLabel" hidden>Simulated data</p>
+
+        <div class="controls">
+          <div class="caller-field">
+            <label for="callerName">Caller claims to be</label>
+            <select id="callerName" name="callerName">
+              <option value="">Unknown</option>
+            </select>
+          </div>
+          <button class="primary-button" id="toggleCapture" type="button">Start</button>
+        </div>
+      </header>
+
+      <p class="error-message" id="errorMessage" role="alert" hidden></p>
+
+      <section class="demo-controls" id="demoControls" aria-label="Simulated state tests" hidden>
+        <h2>Simulated state tests</h2>
+        <div class="demo-buttons">
+          <button type="button" data-demo-state="stopped">Test: Not protected (simulated)</button>
+          <button type="button" data-demo-state="listening">Test: Listening (simulated)</button>
+          <button type="button" data-demo-state="green">Test: No warning signs (simulated)</button>
+          <button type="button" data-demo-state="yellow">Test: Be careful (simulated)</button>
+          <button type="button" data-demo-state="red">Test: Possible AI voice (simulated)</button>
+          <button type="button" data-demo-state="unavailable">Test: Can't check (simulated)</button>
+        </div>
+      </section>
+
+      <section class="result-banner state-stopped" id="resultBanner" aria-live="polite" aria-atomic="true">
+        <div class="banner-icon" id="bannerIcon" aria-hidden="true"></div>
+        <div>
+          <h2 id="headline">Not protected</h2>
+          <p class="advice" id="advice">Press Start</p>
+          <p class="checked-time">Time checked: <time id="checkedTime">Not checked yet</time></p>
+        </div>
+      </section>
+
+      <section class="content-section reason-section" aria-labelledby="reasonHeading">
+        <h2 id="reasonHeading">Reason</h2>
+        <p id="reasonText">Start checking to see why a result was given.</p>
+      </section>
+
+      <section class="content-section" aria-labelledby="timelineHeading">
+        <div class="section-heading">
+          <h2 id="timelineHeading">Call strip</h2>
+          <p>Latest result on the right</p>
+        </div>
+        <div class="timeline" id="timeline" role="list" aria-label="Last 30 call results"></div>
+        <p class="empty-timeline" id="emptyTimeline">Results will appear here.</p>
+      </section>
+
+      <section class="content-section scores-section" aria-label="Check scores">
+        <div class="score-row">
+          <span class="score-name">AI-made voice</span>
+          <span class="score-value" id="fakeValue">Not available</span>
+          <div class="score-track" role="progressbar" aria-label="AI-made voice score" aria-valuemin="0" aria-valuemax="100" aria-valuetext="Not available">
+            <span class="score-fill state-stopped" id="fakeBar"></span>
+          </div>
+        </div>
+        <div class="score-row">
+          <span class="score-name">Voice does not match</span>
+          <span class="score-value" id="mismatchValue">Not available</span>
+          <div class="score-track" role="progressbar" aria-label="Voice mismatch score" aria-valuemin="0" aria-valuemax="100" aria-valuetext="Not available">
+            <span class="score-fill state-stopped" id="mismatchBar"></span>
+          </div>
+        </div>
+        <div class="score-row">
+          <span class="score-name">Scam words</span>
+          <span class="score-value" id="scamValue">Not available</span>
+          <div class="score-track" role="progressbar" aria-label="Scam words score" aria-valuemin="0" aria-valuemax="100" aria-valuetext="Not available">
+            <span class="score-fill state-stopped" id="scamBar"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" aria-labelledby="heardHeading">
+        <h2 id="heardHeading">What we heard</h2>
+        <p class="heard-text" id="heardText">No speech text yet.</p>
+      </section>
+
+      <section class="content-section upload-section" aria-labelledby="uploadHeading">
+        <h2 id="uploadHeading">Check a recording</h2>
+        <label class="file-label" for="recordingFile">Choose an audio recording</label>
+        <input id="recordingFile" type="file" accept="audio/*">
+        <p class="file-name" id="fileName">No file selected</p>
+        <button class="secondary-button" id="analyzeRecording" type="button" disabled>Check recording</button>
+        <p class="upload-result" id="uploadResult" role="status" aria-live="polite"></p>
+      </section>
+
+      <footer class="page-footer">
+        <p>A warning is not proof that a call is safe. Never share an OTP.</p>
+      </footer>
+    </main>
+  </body>
+</html>
