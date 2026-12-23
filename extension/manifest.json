@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "VoiceShield",
+  "version": "1.0.0",
+  "description": "Live audio warnings for calls in Chrome tabs.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "sidePanel",
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost:8000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open VoiceShield"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}
