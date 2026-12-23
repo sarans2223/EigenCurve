@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -27,6 +28,7 @@ app = FastAPI(title="VoiceShield Backend", version="0.1.0")
 # Dedicated executors so slow scam transcription never blocks fake/speaker checks
 _fake_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="vs-fake")
 _scam_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="vs-scam")
+_scam_check_lock = threading.Lock()
 
 
 @dataclass
@@ -77,10 +79,16 @@ def _run_scam_sync(audio: np.ndarray) -> Tuple[Optional[float], str, bool]:
     """
     t0 = time.perf_counter()
     try:
-        score, text = scam_model.scam_score(audio)
+        with _scam_check_lock:
+            score, text = scam_model.scam_score(audio)
         score = max(0.0, min(1.0, float(score)))
         heard_text = str(text or "")
         elapsed = time.perf_counter() - t0
+        print(
+            f"scam_audio_s={audio.size / config.SAMPLE_RATE:.2f} "
+            f"scam_score={score:.4f} heard={heard_text!r}",
+            flush=True,
+        )
         logger.info(
             "scam_check audio_s=%.2f took_s=%.2f score=%.4f heard=%r",
             audio.size / config.SAMPLE_RATE,
@@ -284,6 +292,33 @@ async def websocket_stream(websocket: WebSocket) -> None:
         loop = asyncio.get_running_loop()
 
         while not stop_event.is_set():
+            if (
+                scam_state["warning_score"] is not None
+                and loop.time() >= float(scam_state["warning_until"])
+            ):
+                scam_state["warning_score"] = None
+                scam_state["warning_until"] = 0.0
+                scam_state["score"] = None
+                scam_state["text"] = ""
+                if last_fake_result is not None:
+                    reply = state.evaluate(
+                        time=audio_buf.elapsed_seconds,
+                        speech_seconds=audio_buf.speech_seconds,
+                        fake=last_fake_result["fake"],
+                        fake_error=last_fake_result["fake_error"],
+                        mismatch=last_fake_result["mismatch"],
+                        mismatch_unavailable=last_fake_result["mismatch_unavailable"],
+                        scam=None,
+                        text="",
+                        simulated=last_fake_result["simulated"],
+                        record_fake_check=False,
+                    )
+                    try:
+                        await _send_json(reply)
+                    except Exception:
+                        stop_event.set()
+                        break
+
             if audio_buf.speech_seconds < config.MIN_SPEECH_SECONDS:
                 try:
                     await asyncio.wait_for(stop_event.wait(), timeout=0.2)

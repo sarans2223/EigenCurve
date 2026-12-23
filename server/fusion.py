@@ -98,6 +98,35 @@ class LiveFusionState:
         record_fake_check: bool = True,
     ) -> Dict[str, Any]:
         """Evaluate live call state using priority and hysteresis rules."""
+        if scam is not None and scam >= config.SCAM_THRESHOLD:
+            if fake is not None and fake_error is None and record_fake_check:
+                is_fake_high = fake >= config.THRESHOLD
+                self.recent_fakes.append(is_fake_high)
+                if self.in_red:
+                    if is_fake_high:
+                        self.consecutive_low = 0
+                    else:
+                        self.consecutive_low += 1
+                        if self.consecutive_low >= config.RED_CONSECUTIVE_LOW:
+                            self.in_red = False
+                            self.consecutive_low = 0
+                elif (
+                    len(self.recent_fakes) == config.RED_CONSECUTIVE_HIGH
+                    and all(self.recent_fakes)
+                ):
+                    self.in_red = True
+                    self.consecutive_low = 0
+            return _build_reply(
+                time=time,
+                fake=fake,
+                mismatch=mismatch,
+                scam=scam,
+                state="red",
+                reason=f"Possible scam: {text or ''}",
+                text=text,
+                simulated=simulated,
+            )
+
         # 1. unavailable: fake check cannot run
         if fake_error is not None or (
             speech_seconds >= config.MIN_SPEECH_SECONDS and fake is None
@@ -239,6 +268,18 @@ def evaluate_uploaded_clip(
 
     Uploaded clip: red if 3 windows in a row are high (or all windows if fewer than 3).
     """
+    if scam is not None and scam >= config.SCAM_THRESHOLD:
+        return _build_reply(
+            time=duration,
+            fake=max(fake_scores) if fake_scores else None,
+            mismatch=mismatch,
+            scam=scam,
+            state="red",
+            reason=f"Possible scam: {text or ''}",
+            text=text,
+            simulated=simulated,
+        )
+
     # 1. unavailable: fake check cannot run
     if fake_error is not None:
         reason = f"Fake voice check unavailable: {fake_error}"

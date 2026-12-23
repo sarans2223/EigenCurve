@@ -95,6 +95,9 @@ def _normalize(text: str) -> str:
 
 
 def _score_text(text: str) -> float:
+    if _contains_otp(text):
+        return 1.0
+
     normalized = f" {_normalize(text)} "
     weights = {
         "credentials": 0.62,
@@ -108,6 +111,25 @@ def _score_text(text: str) -> float:
         if any(f" {phrase} " in normalized for phrase in phrases):
             matched += weights.get(category, 0.55)
     return float(min(1.0, matched))
+
+
+def _contains_otp(text: str) -> bool:
+    """Recognize common English and Tamil-script transcriptions of OTP."""
+    english = text.casefold()
+    if re.search(r"(?<![a-z])o[\W_]*t[\W_]*p(?![a-z])", english):
+        return True
+    if re.search(r"(?<![a-z])o[\W_]*d[\W_]*p(?![a-z])", english):
+        return True
+
+    # Whisper may spell the letters phonetically in Tamil or split the final syllable.
+    tamil_compact = re.sub(r"[^\u0B80-\u0BFF]", "", text.casefold())
+    return any(
+        spelling in tamil_compact
+        for spelling in (
+            "ஓட்டிப்பி", "ஒட்டிப்பி", "ஓட்டிபி", "ஒட்டிபி",
+            "ஓடிபி", "ஒடிபி", "ஓடீபீ", "ஒடீபீ",
+        )
+    )
 
 
 def transcribe_and_score(
